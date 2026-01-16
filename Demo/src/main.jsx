@@ -7,7 +7,7 @@ createRoot(document.getElementById('root')).render(
   <StrictMode>
     <App />
     <Demo2 />
-    npm run dev
-npm run dev
+
+
  </StrictMode>,
 )
