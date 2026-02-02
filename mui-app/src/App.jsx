@@ -4,6 +4,7 @@ import Home from "./Pages/Home";
 import About from "./Pages/About";
 import Contact from "./Pages/Contact";
 import Covidapi from "./Pages/Covidapi";
+import Test from "./Pages/test";
 
 export default function App() {
   return (
@@ -13,7 +14,9 @@ export default function App() {
           <Route path="/" element={<Home />} />
           <Route path="/about" element={<About />} />
           <Route path="/contact" element={<Contact />} />
+          <Route path="/test" element={<Test />} />
           <Route path="/Covidapi" element={<Covidapi />} />
+          
         </Route>
       </Routes>
     </BrowserRouter>

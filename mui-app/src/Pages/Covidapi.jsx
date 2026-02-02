@@ -1,17 +1,25 @@
-import Typography from "@mui/material/Typography";
-import B1 from "../Components/B1";
-import Deletebutton from "../Components/Deletebutton";
+import Button from '@mui/material/Button';
+import axios from 'axios';
 
+export default function Covidapi() {
 
+  function Api() {
+    axios
+      .get("https://api.rootnet.in/covid19-in/stats/latest")
+      .then(res => {
+        console.log(res.data);
+      })
+      .catch(err => {
+        console.error(err);
+      });
+  }
 
-export default function Covidapi(){
-    return(
-<>
-<h1>this is Covidapi</h1>
-<Typography>this is Typography</Typography>
-<B1 />
-<Deletebutton />
-</>
-
-)
+  return (
+    <>
+      <h1>This is Covidapi</h1>
+      <Button color="secondary" onClick={Api}>
+        Call API
+      </Button>
+    </>
+  );
 }
