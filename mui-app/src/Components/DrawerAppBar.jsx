@@ -25,6 +25,7 @@ const navItems = [
   { label: "Contact", path: "/contact" },
   { label: "Covidapi", path: "/Covidapi" },
   { label: "Test", path: "/test" },
+  { label: "StudentAPI", path: "/StudentAPI" },
 ];
 
 export default function DrawerAppBar(props) {
