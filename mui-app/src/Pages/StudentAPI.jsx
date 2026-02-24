@@ -1,6 +1,4 @@
 import {
-  Box,
-  Typography,
   Table,
   TableBody,
   TableCell,
@@ -8,6 +6,8 @@ import {
   TableHead,
   TableRow,
   Paper,
+  Box,
+  Typography,
   Button,
   Modal,
   FormControl,
@@ -18,51 +18,44 @@ import axios from "axios";
 import { useEffect, useState } from "react";
 
 export default function StudentAPI() {
-  const [nm, setName] = useState("");
-  const [mob, setMob] = useState("");
-  const [email, setEmail] = useState("");
-  const [created_at, setCreatedAt] = useState("");
-
   const [data, setData] = useState([]);
   const [open, setOpen] = useState(false);
-  const [studentEnquiry, setStudentEnquiry] = useState("");
 
-let Savestud=()=>{
-  alert("you click me"+nm+mob+email+created_at)
-}
+  const [name, setName] = useState("");
+  const [mob, setMob] = useState("");
+  const [email, setEmail] = useState("");
 
-  const fetchStudents = async () => {
-    try {
-      const res = await axios.get("http://localhost:8080/sstud");
-      setData(res.data);
-    } catch (err) {
-      console.error("API ERROR:", err);
+  const handleSubmit = (e) => {
+    e.preventDefault();
+
+    if (!name || !mob || !email) {
+      alert("All fields required");
+      return;
     }
+
+    const payload = { name, mob, email };
+    console.log(payload); // POST API later
+    alert("Submitted");
+
+    setOpen(false);
+    setName("");
+    setMob("");
+    setEmail("");
   };
 
   useEffect(() => {
-    fetchStudents();
+    axios
+      .get("http://localhost:8080/Duser")
+      .then((res) => {
+        const list = Array.isArray(res.data) ? res.data : [res.data];
+        setData(list);
+      })
+      .catch((err) => {
+        console.error("FETCH ERROR:", err);
+      });
   }, []);
 
-  const handleSubmit = async (e) => {
-    e.preventDefault();
-
-    if (!studentEnquiry.trim()) return;
-
-    try {
-      await axios.post("http://localhost:8080/sstud", {
-        student_enquiry: studentEnquiry,
-      });
-
-      setStudentEnquiry("");
-      setOpen(false);
-      fetchStudents();
-    } catch (err) {
-      console.error("POST ERROR:", err);
-    }
-  };
-
-  const modalStyle = {
+  const style = {
     position: "absolute",
     top: "50%",
     left: "50%",
@@ -76,59 +69,45 @@ let Savestud=()=>{
   return (
     <>
       <Button variant="outlined" onClick={() => setOpen(true)}>
-        Add Student
+        Insert Info
       </Button>
 
       <Modal open={open} onClose={() => setOpen(false)}>
-        <Box sx={modalStyle}>
+        <Box sx={style}>
           <Typography variant="h6" mb={2}>
-            Add Student
+            Enter Student Details
           </Typography>
 
           <form onSubmit={handleSubmit}>
-            <FormControl fullWidth>
+            <FormControl fullWidth sx={{ mb: 2 }}>
               <OutlinedInput
-                value={nm}
+                placeholder="Name"
+                value={name}
                 onChange={(e) => setName(e.target.value)}
-                placeholder="enter full name"
               />
               <FormHelperText>Required</FormHelperText>
             </FormControl>
 
-            <FormControl fullWidth>
+            <FormControl fullWidth sx={{ mb: 2 }}>
               <OutlinedInput
+                placeholder="Mobile"
                 value={mob}
                 onChange={(e) => setMob(e.target.value)}
-                placeholder="mobile"
               />
               <FormHelperText>Required</FormHelperText>
             </FormControl>
 
-            <FormControl fullWidth>
+            <FormControl fullWidth sx={{ mb: 2 }}>
               <OutlinedInput
+                placeholder="Email"
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
-                placeholder="email"
               />
               <FormHelperText>Required</FormHelperText>
             </FormControl>
 
-            <FormControl fullWidth>
-              <OutlinedInput
-                value={created_at}
-                onChange={(e) => setCreatedAt(e.target.value)}
-                placeholder="created at"
-              />
-              <FormHelperText>Required</FormHelperText>
-            </FormControl>
-
-            <Button onClick={Savestud}
-              type="submit"
-              variant="contained"
-              sx={{ mt: 2 }}
-              fullWidth
-            >
-              Save
+            <Button type="submit" variant="contained" fullWidth>
+              Submit
             </Button>
           </form>
         </Box>
@@ -138,34 +117,30 @@ let Savestud=()=>{
         <Table>
           <TableHead>
             <TableRow>
-              <TableCell>Student Enquiry</TableCell>
-              <TableCell>Course ID</TableCell>
-              <TableCell>Course Name</TableCell>
-              <TableCell>Duration</TableCell>
-              <TableCell>Fee</TableCell>
-              <TableCell>Full Name</TableCell>
+              <TableCell>ID</TableCell>
+              <TableCell>Name</TableCell>
               <TableCell>Mobile</TableCell>
               <TableCell>Email</TableCell>
-              <TableCell>Created At</TableCell>
-              <TableCell>Student ID</TableCell>
             </TableRow>
           </TableHead>
 
           <TableBody>
-            {data.map((row) => (
-              <TableRow key={row.stud_id}>
-                <TableCell>{row.student_enquiry}</TableCell>
-                <TableCell>{row.course_id}</TableCell>
-                <TableCell>{row.course_name}</TableCell>
-                <TableCell>{row.duration}</TableCell>
-                <TableCell>{row.fee}</TableCell>
-                <TableCell>{row.full_name}</TableCell>
-                <TableCell>{row.mobile_number}</TableCell>
-                <TableCell>{row.email}</TableCell>
-                <TableCell>{row.create_at}</TableCell>
-                <TableCell>{row.stud_id}</TableCell>
+            {data.length === 0 ? (
+              <TableRow>
+                <TableCell colSpan={4} align="center">
+                  No data found
+                </TableCell>
               </TableRow>
-            ))}
+            ) : (
+              data.map((row) => (
+                <TableRow key={row.id}>
+                  <TableCell>{row.id}</TableCell>
+                  <TableCell>{row.name}</TableCell>
+                  <TableCell>{row.mob}</TableCell>
+                  <TableCell>{row.email}</TableCell>
+                </TableRow>
+              ))
+            )}
           </TableBody>
         </Table>
       </TableContainer>
