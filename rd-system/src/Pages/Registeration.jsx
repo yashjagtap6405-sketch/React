@@ -1,7 +1,6 @@
 import { useState } from "react";
 import {
   Box,
-  Container,
   TextField,
   Button,
   Typography,
@@ -9,7 +8,7 @@ import {
   FormControlLabel,
   Paper,
   InputAdornment,
-  Link,
+  Link as MuiLink,
   Dialog,
   DialogTitle,
   DialogContent,
@@ -23,7 +22,9 @@ import {
   PersonOutline,
   LocationOnOutlined
 } from "@mui/icons-material";
-import { useNavigate } from "react-router-dom";
+import { useNavigate, Link as RouterLink } from "react-router-dom";
+
+const NAVY_BLUE = "#154360";
 
 export default function Registration() {
   const navigate = useNavigate();
@@ -56,18 +57,22 @@ export default function Registration() {
       return;
     }
 
-    const res = await fetch("http://localhost:8080/api/user/register", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify(form)
-    });
+    try {
+      const res = await fetch("http://localhost:8080/api/user/register", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(form)
+      });
 
-    if (res.ok) {
-      alert("Registered successfully");
-      navigate("/");
-    } else {
-      const msg = await res.text();
-      alert(msg || "Registration failed");
+      if (res.ok) {
+        alert("Registered successfully");
+        navigate("/");
+      } else {
+        const msg = await res.text();
+        alert(msg || "Registration failed");
+      }
+    } catch (err) {
+      alert("Failed to connect to the server.");
     }
   };
 
@@ -87,30 +92,34 @@ export default function Registration() {
   };
 
   return (
-    <Box sx={{ display: "flex", flexDirection: "column", minHeight: "100vh", bgcolor: "#F4F7F9" }}>
+    <Box sx={{ minHeight: "100vh", display: "flex", flexDirection: "column", bgcolor: "#f4f7f9", background: "linear-gradient(135deg, #f4f7f9 0%, #e0e8f0 100%)" }}>
+      
       {/* Top Header */}
-      <Box sx={{ bgcolor: "white", py: 2, display: "flex", justifyContent: "center", alignItems: "center", borderBottom: "1px solid #E0E0E0" }}>
-        <Shield sx={{ color: "#2A628F", mr: 1 }} />
-        <Typography variant="h6" sx={{ color: "#1A3A5A", fontWeight: 700 }}>
+      <Box sx={{ p: 3, display: "flex", justifyContent: "center", alignItems: "center", gap: 1 }}>
+        <Shield sx={{ color: NAVY_BLUE, fontSize: 28 }} />
+        <Typography variant="h6" fontWeight="bold" sx={{ color: NAVY_BLUE }}>
           RD Account Secure Access
         </Typography>
       </Box>
 
       {/* Main Content Area */}
-      <Box sx={{ flex: 1, display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", py: 4 }}>
-        <Paper elevation={3} sx={{ p: 5, width: "100%", maxWidth: 500, borderRadius: 3, mx: 2 }}>
-          <Typography variant="h4" textAlign="center" fontWeight="bold" gutterBottom sx={{ color: "#1A1A1A" }}>
-            Sign up to RD Account
-          </Typography>
-          <Typography variant="body2" textAlign="center" color="text.secondary" mb={4}>
-            Enter your details to create an RD account
-          </Typography>
+      <Box sx={{ flexGrow: 1, display: "flex", alignItems: "center", justifyContent: "center", p: 2 }}>
+        <Paper elevation={0} sx={{ p: { xs: 4, md: 5 }, borderRadius: 3, width: "100%", maxWidth: 500, boxShadow: "0 10px 40px rgba(0,0,0,0.06)", border: "1px solid #eef2f6", bgcolor: "white" }}>
+          
+          <Box sx={{ display: "flex", flexDirection: "column", alignItems: "center", mb: 4 }}>
+            <Typography variant="h4" fontWeight="800" sx={{ color: "#111", mb: 1 }}>
+              Sign up to RD Account
+            </Typography>
+            <Typography variant="body2" color="text.secondary" sx={{ textAlign: "center" }}>
+              Enter your details to create an RD account
+            </Typography>
+          </Box>
 
           <Box component="form" onSubmit={handleSubmit}>
             
             {/* Aadhaar Input */}
-            <Box mb={2}>
-              <Typography variant="body2" color="text.primary" mb={1}>Aadhaar Number *</Typography>
+            <Box mb={2.5}>
+              <Typography variant="caption" fontWeight="bold" sx={{ color: "#555", ml: 0.5 }}>Aadhaar Number *</Typography>
               <TextField
                 fullWidth
                 placeholder="12-digit UIDAI Number"
@@ -118,10 +127,12 @@ export default function Registration() {
                 value={form.adharno}
                 onChange={handleChange}
                 required
+                size="small"
+                sx={{ mt: 0.5 }}
                 InputProps={{
                   startAdornment: (
                     <InputAdornment position="start">
-                      <BadgeOutlined sx={{ color: "#888", fontSize: 20 }} />
+                      <BadgeOutlined sx={{ color: "action.active", fontSize: 20 }} />
                     </InputAdornment>
                   ),
                   sx: { borderRadius: 2 }
@@ -130,8 +141,8 @@ export default function Registration() {
             </Box>
 
             {/* Account Number Input */}
-            <Box mb={2}>
-              <Typography variant="body2" color="text.primary" mb={1}>Account Number *</Typography>
+            <Box mb={2.5}>
+              <Typography variant="caption" fontWeight="bold" sx={{ color: "#555", ml: 0.5 }}>Account Number *</Typography>
               <TextField
                 fullWidth
                 placeholder="Enter your RD account number"
@@ -139,10 +150,12 @@ export default function Registration() {
                 value={form.acno}
                 onChange={handleChange}
                 required
+                size="small"
+                sx={{ mt: 0.5 }}
                 InputProps={{
                   startAdornment: (
                     <InputAdornment position="start">
-                      <CreditCardOutlined sx={{ color: "#888", fontSize: 20 }} />
+                      <CreditCardOutlined sx={{ color: "action.active", fontSize: 20 }} />
                     </InputAdornment>
                   ),
                   sx: { borderRadius: 2 }
@@ -151,8 +164,8 @@ export default function Registration() {
             </Box>
 
             {/* Full Name Input */}
-            <Box mb={2}>
-              <Typography variant="body2" color="text.primary" mb={1}>Full Name *</Typography>
+            <Box mb={2.5}>
+              <Typography variant="caption" fontWeight="bold" sx={{ color: "#555", ml: 0.5 }}>Full Name *</Typography>
               <TextField
                 fullWidth
                 placeholder="Enter full legal name"
@@ -160,10 +173,12 @@ export default function Registration() {
                 value={form.fullname}
                 onChange={handleChange}
                 required
+                size="small"
+                sx={{ mt: 0.5 }}
                 InputProps={{
                   startAdornment: (
                     <InputAdornment position="start">
-                      <PersonOutline sx={{ color: "#888", fontSize: 20 }} />
+                      <PersonOutline sx={{ color: "action.active", fontSize: 20 }} />
                     </InputAdornment>
                   ),
                   sx: { borderRadius: 2 }
@@ -173,7 +188,7 @@ export default function Registration() {
 
             {/* City Input */}
             <Box mb={3}>
-              <Typography variant="body2" color="text.primary" mb={1}>City *</Typography>
+              <Typography variant="caption" fontWeight="bold" sx={{ color: "#555", ml: 0.5 }}>City *</Typography>
               <TextField
                 fullWidth
                 placeholder="Primary city of residence"
@@ -181,10 +196,12 @@ export default function Registration() {
                 value={form.city}
                 onChange={handleChange}
                 required
+                size="small"
+                sx={{ mt: 0.5 }}
                 InputProps={{
                   startAdornment: (
                     <InputAdornment position="start">
-                      <LocationOnOutlined sx={{ color: "#888", fontSize: 20 }} />
+                      <LocationOnOutlined sx={{ color: "action.active", fontSize: 20 }} />
                     </InputAdornment>
                   ),
                   sx: { borderRadius: 2 }
@@ -193,27 +210,28 @@ export default function Registration() {
             </Box>
 
             {/* Terms Checkbox Area */}
-            <Box sx={{ bgcolor: "#F8F9FA", p: 2, borderRadius: 2, mb: 3, border: "1px solid #EAEAEA" }}>
+            <Box sx={{ bgcolor: "#f8fafc", p: 2, borderRadius: 2, mb: 3, border: "1px solid #eef2f6" }}>
               <FormControlLabel
                 control={
                   <Checkbox
                     name="termsAccepted"
                     checked={form.termsAccepted}
                     onChange={handleChange}
-                    sx={{ color: "#2A628F", '&.Mui-checked': { color: "#2A628F" } }}
+                    size="small"
+                    sx={{ color: NAVY_BLUE, '&.Mui-checked': { color: NAVY_BLUE } }}
                   />
                 }
                 label={
                   <Typography variant="body2" color="text.secondary">
                     I accept the{" "}
-                    <Link 
+                    <MuiLink 
                       component="button" 
                       type="button" 
                       onClick={handleOpenTerms} 
-                      sx={{ color: "#2A628F", fontWeight: 'bold' }}
+                      sx={{ color: NAVY_BLUE, fontWeight: 'bold', textDecoration: "none" }}
                     >
                       Terms & Conditions
-                    </Link>{" "}
+                    </MuiLink>{" "}
                     of RD Account services.
                   </Typography>
                 }
@@ -227,40 +245,37 @@ export default function Registration() {
               disabled={!form.termsAccepted}
               sx={{
                 py: 1.5,
-                bgcolor: form.termsAccepted ? "#2A628F" : "#A6B8C7",
+                bgcolor: NAVY_BLUE,
                 fontSize: "1rem",
                 fontWeight: "bold",
+                textTransform: "none",
                 borderRadius: 2,
                 mb: 3,
-                "&:hover": { bgcolor: "#1A4A6E" }
+                "&:hover": { bgcolor: "#0e314a" },
+                "&.Mui-disabled": { bgcolor: "#cfd8dc", color: "#fff" }
               }}
             >
               REGISTER
             </Button>
 
             <Typography textAlign="center">
-              <Link 
-                component="button" 
-                type="button" 
-                onClick={() => navigate("/")} 
-                underline="none" 
-                sx={{ color: "#2A628F", fontWeight: 600, fontSize: "0.85rem", letterSpacing: 0.5 }}
+              <RouterLink 
+                to="/" 
+                style={{ color: NAVY_BLUE, fontWeight: 700, fontSize: "0.85rem", letterSpacing: 0.5, textDecoration: "none", textTransform: "uppercase" }}
               >
                 ALREADY HAVE AN ACCOUNT? LOGIN HERE
-              </Link>
+              </RouterLink>
             </Typography>
           </Box>
         </Paper>
       </Box>
 
       {/* Bottom Footer */}
-      <Box sx={{ bgcolor: "white", py: 2, px: 4, display: "flex", justifyContent: "space-between", borderTop: "1px solid #E0E0E0", flexWrap: 'wrap' }}>
-        <Typography variant="caption" color="text.secondary">
-          © 2026 RD Account Secure Access. All rights reserved.
-        </Typography>
-        <Box>
-          <Link href="#" underline="none" variant="caption" color="text.secondary" sx={{ mr: 2 }}>Privacy Policy</Link>
-          <Link href="#" underline="none" variant="caption" color="text.secondary">Terms of Service</Link>
+      <Box sx={{ p: 3, display: "flex", justifyContent: "space-between", alignItems: "center", borderTop: "1px solid rgba(238, 242, 246, 0.8)", color: "text.secondary", fontSize: "0.8rem", px: {xs: 2, md: 10} }}>
+        <Typography variant="caption">© 2026 RD Account Secure Access. All rights reserved.</Typography>
+        <Box sx={{ display: "flex", gap: 3 }}>
+          <Typography variant="caption" sx={{ cursor: "pointer" }}>Privacy Policy</Typography>
+          <Typography variant="caption" sx={{ cursor: "pointer" }}>Terms of Service</Typography>
         </Box>
       </Box>
 
@@ -273,83 +288,84 @@ export default function Registration() {
         scroll="paper"
         PaperProps={{ sx: { borderRadius: 3 } }}
       >
-        <DialogTitle sx={{ fontWeight: 'bold', color: '#1A3A5A' }}>
+        <DialogTitle sx={{ fontWeight: '900', color: NAVY_BLUE, pb: 1 }}>
           नियम व अटी / Terms & Conditions
         </DialogTitle>
         <DialogContent dividers sx={{ py: 3 }}>
           
           {/* Marathi Section */}
-          <Typography variant="h6" sx={{ fontWeight: 'bold', mb: 2, color: '#2A628F' }}>
+          <Typography variant="h6" sx={{ fontWeight: 'bold', mb: 2, color: NAVY_BLUE }}>
             मराठी
           </Typography>
-          <Typography variant="body1" paragraph>
+          <Typography variant="body2" paragraph color="text.secondary">
             १) R.D. ची रक्कम ही पूर्ण बारा महिने ठेवावी लागेल.
           </Typography>
-          <Typography variant="body1" paragraph>
+          <Typography variant="body2" paragraph color="text.secondary">
             २) R.D. ची रक्कम दिलेल्या दर महिन्याच्या तारखेला भरणे बंधनकारक आहे. तारीख चुकल्यास पन्नास रुपये दिवसाप्रमाणे वाढत जातील.
           </Typography>
-          <Typography variant="body1" paragraph>
+          <Typography variant="body2" paragraph color="text.secondary">
             ३) सुरु केलेले R.D. चे खाते मध्येच बंद करता येणार नाही. बंद केल्यास जमा असलेली रक्कम बारा महिने कालावधी (५०%) पन्नास टक्के कमी करुन मिळेल.
           </Typography>
-          <Typography variant="body1" paragraph>
+          <Typography variant="body2" paragraph color="text.secondary">
             ४) आपल्या संस्थेच्या माध्यमातून मिळणारे कर्ज हे फक्त R.D. धारकांनाच मिळेल व R.D. खाते सहा महिने जुने व चालु असावे.
           </Typography>
-          <Typography variant="body1" paragraph>
+          <Typography variant="body2" paragraph color="text.secondary">
             ५) कर्ज घेण्यासाठी दोन जामिनदार हे R.D. धारकाचे असावे.
           </Typography>
-          <Box sx={{ pl: 4, mb: 2 }}>
-            <Typography variant="body2">• R.D. रक्कम १००० - कर्ज रक्कम १०,०००</Typography>
-            <Typography variant="body2">• R.D. रक्कम २००० - कर्ज रक्कम २०,०००</Typography>
-            <Typography variant="body2">• R.D. रक्कम ३००० - कर्ज रक्कम ३० ते ५०,०००</Typography>
+          <Box sx={{ pl: 4, mb: 2, color: "text.secondary" }}>
+            <Typography variant="body2" fontWeight="bold">• R.D. रक्कम १००० - कर्ज रक्कम १०,०००</Typography>
+            <Typography variant="body2" fontWeight="bold">• R.D. रक्कम २००० - कर्ज रक्कम २०,०००</Typography>
+            <Typography variant="body2" fontWeight="bold">• R.D. रक्कम ३००० - कर्ज रक्कम ३० ते ५०,०००</Typography>
           </Box>
-          <Typography variant="body1" sx={{ fontWeight: 'bold', fontStyle: 'italic', mb: 4 }}>
+          <Typography variant="body2" sx={{ fontWeight: 'bold', fontStyle: 'italic', mb: 4, color: "#333" }}>
             मी सही करणार, मला वरील नियम व अटी मान्य आहे. मला ही योजना करण्यास कोणीही जबरदस्ती व आग्रह केलेला नाही. मी माझ्या स्वेच्छेने ही योजना करत आहे.
           </Typography>
 
           <Divider sx={{ my: 3 }} />
 
           {/* English Section */}
-          <Typography variant="h6" sx={{ fontWeight: 'bold', mb: 2, color: '#2A628F' }}>
+          <Typography variant="h6" sx={{ fontWeight: 'bold', mb: 2, color: NAVY_BLUE }}>
             English
           </Typography>
-          <Typography variant="body1" paragraph>
+          <Typography variant="body2" paragraph color="text.secondary">
             1) The R.D. amount must be kept for a full twelve months.
           </Typography>
-          <Typography variant="body1" paragraph>
+          <Typography variant="body2" paragraph color="text.secondary">
             2) It is mandatory to pay the R.D. amount on the designated date every month. If the date is missed, a penalty of 50 rupees per day will be added.
           </Typography>
-          <Typography variant="body1" paragraph>
+          <Typography variant="body2" paragraph color="text.secondary">
             3) An active R.D. account cannot be closed prematurely. If closed, only 50% of the deposited amount will be refunded for the twelve-month period.
           </Typography>
-          <Typography variant="body1" paragraph>
+          <Typography variant="body2" paragraph color="text.secondary">
             4) Loans provided through our institution will exclusively be available to R.D. holders. The R.D. account must be active and at least six months old.
           </Typography>
-          <Typography variant="body1" paragraph>
+          <Typography variant="body2" paragraph color="text.secondary">
             5) To avail of a loan, two guarantors must also be R.D. account holders.
           </Typography>
-          <Box sx={{ pl: 4, mb: 2 }}>
-            <Typography variant="body2">• R.D. Amount 1000 - Loan Amount 10,000</Typography>
-            <Typography variant="body2">• R.D. Amount 2000 - Loan Amount 20,000</Typography>
-            <Typography variant="body2">• R.D. Amount 3000 - Loan Amount 30,000 to 50,000</Typography>
+          <Box sx={{ pl: 4, mb: 2, color: "text.secondary" }}>
+            <Typography variant="body2" fontWeight="bold">• R.D. Amount 1000 - Loan Amount 10,000</Typography>
+            <Typography variant="body2" fontWeight="bold">• R.D. Amount 2000 - Loan Amount 20,000</Typography>
+            <Typography variant="body2" fontWeight="bold">• R.D. Amount 3000 - Loan Amount 30,000 to 50,000</Typography>
           </Box>
-          <Typography variant="body1" sx={{ fontWeight: 'bold', fontStyle: 'italic' }}>
+          <Typography variant="body2" sx={{ fontWeight: 'bold', fontStyle: 'italic', color: "#333" }}>
             I, the undersigned, accept the above rules and conditions. No one has forced or pressured me to join this scheme. I am participating in this scheme voluntarily.
           </Typography>
 
         </DialogContent>
-        <DialogActions sx={{ p: 2 }}>
-          <Button onClick={handleCloseTerms} sx={{ color: '#888', fontWeight: 'bold' }}>
+        <DialogActions sx={{ p: 2, px: 3 }}>
+          <Button onClick={handleCloseTerms} sx={{ color: 'text.secondary', fontWeight: 'bold' }}>
             Cancel
           </Button>
           <Button 
             onClick={handleAcceptTermsInsideModal} 
             variant="contained" 
-            sx={{ bgcolor: "#2A628F", "&:hover": { bgcolor: "#1A4A6E" } }}
+            sx={{ bgcolor: NAVY_BLUE, fontWeight: "bold", borderRadius: 2, px: 3, "&:hover": { bgcolor: "#0e314a" } }}
           >
             Accept Terms
           </Button>
         </DialogActions>
       </Dialog>
+
     </Box>
   );
 }

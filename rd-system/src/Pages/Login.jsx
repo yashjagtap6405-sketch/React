@@ -1,16 +1,15 @@
 import { useState } from "react";
 import {
   Box,
-  Container,
   TextField,
   Button,
   Typography,
   Paper,
-  Link,
   Checkbox,
   FormControlLabel,
   InputAdornment,
-  Divider
+  Divider,
+  Link as MuiLink
 } from "@mui/material";
 import {
   Shield,
@@ -19,7 +18,9 @@ import {
   VerifiedUserOutlined,
   GppGoodOutlined
 } from "@mui/icons-material";
-import { useNavigate } from "react-router-dom";
+import { useNavigate, Link as RouterLink } from "react-router-dom";
+
+const NAVY_BLUE = "#154360";
 
 export default function Login() {
   const navigate = useNavigate();
@@ -41,59 +42,57 @@ export default function Login() {
 
   // Preserved your exact handleLogin API call
   const handleLogin = async (e) => {
-  e.preventDefault();
+    e.preventDefault();
 
-  const res = await fetch("http://localhost:8080/api/user/login", {
-    method: "POST",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify(form)
-  });
+    const res = await fetch("http://localhost:8080/api/user/login", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(form)
+    });
 
-  if (res.ok) {
-    const user = await res.json();
+    if (res.ok) {
+      const user = await res.json();
+      console.log("Logged in user:", user);
 
-    console.log("Logged in user:", user);
+      // Save to localStorage exactly as you had it
+      localStorage.setItem("userId", user.userId);
+      localStorage.setItem("user", JSON.stringify(user));
 
-    // 🔴 THIS WAS MISSING (CRITICAL)
-    localStorage.setItem("userId", user.userId);
-
-    // optional but useful later
-    localStorage.setItem("user", JSON.stringify(user));
-
-    navigate("/dashboard");
-  } else {
-    alert("Invalid Aadhaar or Account Number");
-  }
-};
+      navigate("/dashboard");
+    } else {
+      alert("Invalid Aadhaar or Account Number");
+    }
+  };
 
   return (
-    <Box sx={{ display: "flex", flexDirection: "column", minHeight: "100vh", bgcolor: "#F4F7F9" }}>
+    <Box sx={{ minHeight: "100vh", display: "flex", flexDirection: "column", bgcolor: "#f4f7f9", background: "linear-gradient(135deg, #f4f7f9 0%, #e0e8f0 100%)" }}>
+      
       {/* Top Header */}
-      <Box sx={{ bgcolor: "white", py: 2, display: "flex", justifyContent: "center", alignItems: "center", borderBottom: "1px solid #E0E0E0" }}>
-        <Shield sx={{ color: "#2A628F", mr: 1 }} />
-        <Typography variant="h6" sx={{ color: "#1A3A5A", fontWeight: 700 }}>
+      <Box sx={{ p: 3, display: "flex", justifyContent: "center", alignItems: "center", gap: 1 }}>
+        <Shield sx={{ color: NAVY_BLUE, fontSize: 28 }} />
+        <Typography variant="h6" fontWeight="bold" sx={{ color: NAVY_BLUE }}>
           RD Account Secure Access
         </Typography>
       </Box>
 
       {/* Main Content Area */}
-      <Box sx={{ flex: 1, display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", py: 4 }}>
-        <Paper elevation={3} sx={{ p: 5, width: "100%", maxWidth: 450, borderRadius: 3, mx: 2 }}>
-          <Typography variant="h4" textAlign="center" fontWeight="bold" gutterBottom sx={{ color: "#1A1A1A" }}>
-            Sign in to RD Account
-          </Typography>
+      <Box sx={{ flexGrow: 1, display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", p: 2 }}>
+        <Paper elevation={0} sx={{ p: { xs: 4, md: 5 }, borderRadius: 4, width: "100%", maxWidth: 450, boxShadow: "0 10px 40px rgba(0,0,0,0.06)", border: "1px solid #eef2f6", bgcolor: "white" }}>
           
-          <Typography variant="body2" textAlign="center" color="text.secondary" mb={4}>
-            Enter your Aadhaar and Account number to securely access your portal
-          </Typography>
+          <Box sx={{ display: "flex", flexDirection: "column", alignItems: "center", mb: 4 }}>
+            <Typography variant="h4" fontWeight="800" sx={{ color: "#111", mb: 1 }}>Sign in to RD Account</Typography>
+            <Typography variant="body2" color="text.secondary" sx={{ textAlign: "center" }}>
+              Enter your Aadhaar and Account number to securely access your portal
+            </Typography>
+          </Box>
 
           {/* Form bounded to your handleLogin */}
           <Box component="form" onSubmit={handleLogin}>
             
             {/* Aadhaar Input */}
             <Box mb={3}>
-              <Typography variant="body2" fontWeight={600} mb={1} sx={{ display: 'flex', alignItems: 'center' }}>
-                <VerifiedUserOutlined sx={{ fontSize: 16, mr: 0.5, color: '#555' }} /> Aadhaar Number *
+              <Typography variant="caption" fontWeight="bold" sx={{ color: "#555", ml: 0.5, display: 'flex', alignItems: 'center' }}>
+                <VerifiedUserOutlined sx={{ fontSize: 16, mr: 0.5 }} /> Aadhaar Number *
               </Typography>
               <TextField
                 fullWidth
@@ -102,49 +101,54 @@ export default function Login() {
                 value={form.adharno}
                 onChange={handleChange}
                 required
+                size="small"
+                sx={{ mt: 0.5 }}
                 InputProps={{
                   startAdornment: (
                     <InputAdornment position="start">
-                      <PersonOutline sx={{ color: "#888" }} />
+                      <PersonOutline sx={{ color: "action.active" }} />
                     </InputAdornment>
                   ),
-                  sx: { bgcolor: "white", borderRadius: 2 }
+                  sx: { borderRadius: 2 }
                 }}
               />
             </Box>
 
             {/* Account Input */}
             <Box mb={2}>
-              <Typography variant="body2" fontWeight={600} mb={1} sx={{ display: 'flex', alignItems: 'center' }}>
-                <LockOutlined sx={{ fontSize: 16, mr: 0.5, color: '#555' }} /> Account Number *
+              <Typography variant="caption" fontWeight="bold" sx={{ color: "#555", ml: 0.5, display: 'flex', alignItems: 'center' }}>
+                <LockOutlined sx={{ fontSize: 16, mr: 0.5 }} /> Account Number *
               </Typography>
               <TextField
                 fullWidth
+                type="password"
                 placeholder="Enter your account number"
                 name="acno"
                 value={form.acno}
                 onChange={handleChange}
                 required
+                size="small"
+                sx={{ mt: 0.5 }}
                 InputProps={{
                   startAdornment: (
                     <InputAdornment position="start">
-                      <LockOutlined sx={{ color: "#888", fontSize: 20 }} />
+                      <LockOutlined sx={{ color: "action.active" }} />
                     </InputAdornment>
                   ),
-                  sx: { bgcolor: "white", borderRadius: 2 }
+                  sx: { borderRadius: 2 }
                 }}
               />
             </Box>
 
             {/* Remember Me & Forgot Details */}
-            <Box display="flex" justifyContent="space-between" alignItems="center" mb={3}>
+            <Box display="flex" justifyContent="space-between" alignItems="center" mb={4} ml={1}>
               <FormControlLabel
-                control={<Checkbox size="small" />}
-                label={<Typography variant="body2">Remember Me</Typography>}
+                control={<Checkbox size="small" sx={{ color: NAVY_BLUE, '&.Mui-checked': { color: NAVY_BLUE } }} />}
+                label={<Typography variant="body2" color="text.secondary">Remember Me</Typography>}
               />
-              <Link href="#" underline="none" variant="body2" sx={{ color: "#2A628F", fontWeight: 500 }}>
+              <MuiLink href="#" underline="none" variant="body2" sx={{ color: NAVY_BLUE, fontWeight: "bold" }}>
                 Forgot Details?
-              </Link>
+              </MuiLink>
             </Box>
 
             <Button
@@ -153,11 +157,12 @@ export default function Login() {
               variant="contained"
               sx={{
                 py: 1.5,
-                bgcolor: "#2A628F",
+                bgcolor: NAVY_BLUE,
                 fontSize: "1rem",
                 fontWeight: "bold",
+                textTransform: "none",
                 borderRadius: 2,
-                "&:hover": { bgcolor: "#1A4A6E" }
+                "&:hover": { bgcolor: "#0e314a" }
               }}
             >
               LOGIN
@@ -165,35 +170,30 @@ export default function Login() {
 
             <Divider sx={{ my: 3 }} />
 
-            <Typography textAlign="center" variant="body2">
+            <Typography textAlign="center" variant="body2" color="text.secondary">
               Don't have an account?{" "}
-              <Link 
-                component="button" 
-                type="button" 
-                onClick={() => navigate("/register")} 
-                underline="none" 
-                sx={{ color: "#2A628F", fontWeight: 600 }}
+              <RouterLink 
+                to="/register" 
+                style={{ color: NAVY_BLUE, fontWeight: 700, textDecoration: "none" }}
               >
                 Register
-              </Link>
+              </RouterLink>
             </Typography>
           </Box>
         </Paper>
 
         {/* Security Badge */}
-        <Typography variant="caption" sx={{ mt: 3, display: "flex", alignItems: "center", color: "#888" }}>
-          <GppGoodOutlined sx={{ fontSize: 16, mr: 0.5 }} /> End-to-End Encrypted Secure Access
+        <Typography variant="caption" sx={{ mt: 3, display: "flex", alignItems: "center", color: "#778ca3", fontWeight: "bold" }}>
+          <GppGoodOutlined sx={{ fontSize: 18, mr: 0.5 }} /> End-to-End Encrypted Secure Access
         </Typography>
       </Box>
 
       {/* Bottom Footer */}
-      <Box sx={{ bgcolor: "white", py: 2, px: 4, display: "flex", justifyContent: "space-between", borderTop: "1px solid #E0E0E0", flexWrap: 'wrap' }}>
-        <Typography variant="caption" color="text.secondary">
-          © 2026 RD Account Secure Access. All rights reserved.
-        </Typography>
-        <Box>
-          <Link href="#" underline="none" variant="caption" color="text.secondary" sx={{ mr: 2 }}>Privacy Policy</Link>
-          <Link href="#" underline="none" variant="caption" color="text.secondary">Terms of Service</Link>
+      <Box sx={{ p: 3, display: "flex", justifyContent: "space-between", alignItems: "center", borderTop: "1px solid rgba(238, 242, 246, 0.8)", color: "text.secondary", fontSize: "0.8rem", px: {xs: 2, md: 10} }}>
+        <Typography variant="caption">© 2026 RD Account Secure Access. All rights reserved.</Typography>
+        <Box sx={{ display: "flex", gap: 3 }}>
+          <Typography variant="caption" sx={{ cursor: "pointer" }}>Privacy Policy</Typography>
+          <Typography variant="caption" sx={{ cursor: "pointer" }}>Terms of Service</Typography>
         </Box>
       </Box>
     </Box>
